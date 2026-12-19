@@ -2,11 +2,11 @@
 
 import time
 
-import sp2rpc
+import krpc
 
 
 def main():
-    with sp2rpc.connect("instruments") as conn:
+    with krpc.connect(name="instruments") as conn:
         plane = conn.simple_planes.active_aircraft
         if plane is None:
             raise SystemExit("Start a single-player flight first")

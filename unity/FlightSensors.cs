@@ -4,7 +4,7 @@ using Assets.Scripts.Craft.Parts.Modifiers.Weapons;
 using Piston = Assets.Scripts.Craft.Parts.Modifiers.Powertrain.JEngineScript;
 using Prop = Assets.Scripts.Craft.Parts.Modifiers.Propulsion.Propeller.PropellerAssemblyScript;
 using Jet = Assets.Scripts.Craft.Parts.Modifiers.Propulsion.Jet.JetEngineScript;
-using HarmonyLib;
+using System.Reflection;
 using UnityEngine;
 
 namespace SimplePlanesRpc;
@@ -95,12 +95,19 @@ public static class FlightSensors
     }
 
     // SP2 exposes ammo directly but keeps the two independent countdowns private.
-    static readonly AccessTools.FieldRef<GunScript, float> RoundTimer = AccessTools.FieldRefAccess<GunScript, float>("_fireTimer");
-    static readonly AccessTools.FieldRef<GunScript, float> BurstTimer = AccessTools.FieldRefAccess<GunScript, float>("_burstTimer");
-    static readonly AccessTools.FieldRef<Jet, float> JetThrust = AccessTools.FieldRefAccess<Jet, float>("_thrustCurrent");
+    static System.Func<T, V> ReadField<T, V>(string name)
+    {
+        var field = typeof(T).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+            ?? throw new System.MissingFieldException(typeof(T).Name, name);
+        return instance => (V)field.GetValue(instance);
+    }
 
-    static readonly AccessTools.FieldRef<GunScript, Transform> Muzzle = AccessTools.FieldRefAccess<GunScript, Transform>("_bulletStartPoint");
-    static readonly AccessTools.FieldRef<Prop, Vector3> PropForce = AccessTools.FieldRefAccess<Prop, Vector3>("_liftForce");
+    static readonly System.Func<GunScript, float> RoundTimer = ReadField<GunScript, float>("_fireTimer");
+    static readonly System.Func<GunScript, float> BurstTimer = ReadField<GunScript, float>("_burstTimer");
+    static readonly System.Func<Jet, float> JetThrust = ReadField<Jet, float>("_thrustCurrent");
+
+    static readonly System.Func<GunScript, Transform> Muzzle = ReadField<GunScript, Transform>("_bulletStartPoint");
+    static readonly System.Func<Prop, Vector3> PropForce = ReadField<Prop, Vector3>("_liftForce");
 
     static readonly float[] TerrainRanges = { 50, 100, 200, 400, 800, 1600, 3200 };
 

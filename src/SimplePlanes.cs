@@ -51,7 +51,7 @@ public static class SimplePlanes
     /// <summary>Elapsed simulation seconds in the current flight.</summary>
     [KRPCProperty] public static double UT => (double?)State["elapsed"] ?? 0;
     [KRPCProperty] public static string Phase => (string)State["phase"] ?? "disconnected";
-    [KRPCProperty] public static string Version => "0.2.0";
+    [KRPCProperty] public static string Version => "0.3.0";
     [KRPCProperty] public static IList<Aircraft> Aircraft => aircraft.ToList();
     /// <summary>The controlled aircraft. Reacquire after a respawn.</summary>
     [KRPCProperty(Nullable = true)] public static Aircraft ActiveAircraft => aircraft.FirstOrDefault();

@@ -1,7 +1,7 @@
-Control a single-player SimplePlanes 2 aircraft and stream telemetry from Python using kRPC 0.8.0.
+sp2RPC now loads through the native SimplePlanes 2 mod system. Tested in a rendered single-player flight on Linux with Proton, Steam build 27450468.
 
-- **Plugin ZIP** (when attached) contains the compiled sp2RPC plugin, Python wheel and Bash installer. Extract it and run `./install-plugin.sh` with the game closed.
-- **Source ZIP** includes the plugin build scripts, Python client and tests. Building the plugin requires a local game installation, BepInEx 5 and .NET 10.
-- **Python wheel** contains the connector only. Install it alongside the pinned upstream kRPC client downloaded by the installer.
+Download the **plugin ZIP**, close the game and run `python3 install.py` inside the extracted folder. Set Steam launch options to `SP2_RPC=1 %command%`. See the [installation guide](https://github.com/Eli-Chandler/sp2RPC#install) for Python setup, custom profiles and removal.
 
-See the included README for Steam launch options and examples. Tested on Linux with Proton. No game files or third-party binaries are bundled.
+If upgrading, move the old `BepInEx/plugins/SimplePlanesRpc` folder outside the game first to avoid loading two servers.
+
+Use `import krpc` and `krpc.connect()` directly. The separate sp2rpc wheel is optional. The source ZIP is for developers who want to build against their own installation. No game binaries are included.

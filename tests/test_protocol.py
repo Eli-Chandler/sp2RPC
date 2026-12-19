@@ -6,6 +6,7 @@ import time
 import unittest
 from pathlib import Path
 
+import krpc
 import sp2rpc
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ class Protocol(unittest.TestCase):
                 time.sleep(0.05)
         else:
             self.fail("Server never accepted a connection")
-        with sp2rpc.connect(port=port) as c:
+        with krpc.connect(port=port) as c:
             s = c.simple_planes
             for _ in range(60):
                 if s.phase == "flight":
@@ -137,8 +138,12 @@ class Protocol(unittest.TestCase):
             self.assertFalse(f.missiles[0].fired)
             self.assertEqual(f.missiles[0].max_range, 1000)
             for prop in (
-                "next_target", "previous_target", "cycle_targeting_mode",
-                "next_weapon", "previous_weapon", "fire_weapon",
+                "next_target",
+                "previous_target",
+                "cycle_targeting_mode",
+                "next_weapon",
+                "previous_weapon",
+                "fire_weapon",
             ):
                 setattr(control, prop, True)
                 self.assertTrue(getattr(control, prop))

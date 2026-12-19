@@ -2,7 +2,8 @@
 
 import math
 import time
-import sp2rpc
+
+import krpc
 
 
 def wait_for(read, timeout=15):
@@ -15,10 +16,10 @@ def wait_for(read, timeout=15):
     raise TimeoutError("No expected response from the active aircraft")
 
 
-with sp2rpc.connect("observer") as observer:
+with krpc.connect(name="observer") as observer:
     view = wait_for(lambda: observer.simple_planes.active_aircraft, 60)
     assert view.speed < 2, "Park the test plane first"
-    with sp2rpc.connect("pilot") as pilot:
+    with krpc.connect(name="pilot") as pilot:
         sp = pilot.simple_planes
         a = wait_for(lambda: sp.active_aircraft)
         control = a.control

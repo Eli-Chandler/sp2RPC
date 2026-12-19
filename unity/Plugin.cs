@@ -8,14 +8,12 @@ using Assets.Scripts.Craft.Parts.Modifiers.Weapons;
 using Assets.Scripts.Flight;
 using Assets.Scripts.Flight.UI;
 using Assets.Scripts.Input;
-using BepInEx;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace SimplePlanesRpc;
 
-[BepInPlugin("sp2rpc.flight", "sp2RPC", "0.2.0")]
-public sealed class Plugin : BaseUnityPlugin, ISimulator
+public sealed class Plugin : MonoBehaviour, ISimulator
 {
     Host host;
     AircraftScript player;
@@ -94,17 +92,17 @@ public sealed class Plugin : BaseUnityPlugin, ISimulator
         if (Environment.GetEnvironmentVariable("SP2_RPC") != "1") return;
         host = new Host(IPAddress.Loopback, 50000);
         StartCoroutine(Pump());
-        Logger.LogInfo("sp2RPC listening on localhost:50000");
+        Debug.Log("sp2RPC listening on localhost:50000");
     }
 
     IEnumerator Pump()
     {
-        var end = new WaitForEndOfFrame();
+        var end = Application.isBatchMode ? null : new WaitForEndOfFrame();
         while (host != null)
         {
             yield return end;
             try { Tick(); }
-            catch (Exception e) { ResetInputs(); Logger.LogError(e); }
+            catch (Exception e) { ResetInputs(); Debug.LogError(e); }
         }
     }
 

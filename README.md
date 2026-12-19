@@ -5,9 +5,9 @@ Fly a SimplePlanes 2 aircraft from Python. Read flight instruments, stream terra
 [Releases](https://github.com/Eli-Chandler/sp2RPC/releases) · [Protocol tests](https://github.com/Eli-Chandler/sp2RPC/actions/workflows/ci.yml) · [Telemetry example](examples/telemetry.py)
 
 ```python
-import sp2rpc
+import krpc
 
-with sp2rpc.connect() as conn:
+with krpc.connect() as conn:
     aircraft = conn.simple_planes.active_aircraft
     if aircraft is not None:
         sample = aircraft.flight().sample
@@ -18,29 +18,34 @@ with sp2rpc.connect() as conn:
 
 Tested in single-player on Linux with Proton, Steam build 27450468 (0.7.11.104). The plugin uses internal game APIs, so updates can break compatibility. Native Windows installation is untested.
 
-1. Close the game. Extract the **plugin ZIP** from [the latest release](https://github.com/Eli-Chandler/sp2RPC/releases/latest). You need Bash, curl, unzip, sha256sum and Python 3.10+ with venv.
-2. In the extracted directory, run the following commands. The installer checks the downloads and sets up BepInEx 5.4.23.6 x64 on a clean installation. If you already use BepInEx, check that it is version 5 x64.
+The game loads sp2RPC as a native `.sp2-mod`. Your Python program only needs [upstream kRPC 0.8.0](https://github.com/krpc/krpc/releases/tag/v0.8.0).
+
+**Upgrading from v0.2 or earlier?** Close the game and move the old `BepInEx/plugins/SimplePlanesRpc` folder outside the game directory first. Leave other plugins in place. Remove the winhttp launch override if nothing else uses it.
+
+1. Start SimplePlanes 2 once to create your profile, then close the game. Extract the **plugin ZIP** from [the latest release](https://github.com/Eli-Chandler/sp2RPC/releases/latest).
+2. From the extracted directory, use Python 3.10+ with venv to install the mod and client.
 
    ```sh
-   # Set SP2_GAME first if your game lives outside the default Steam library.
-   ./install-plugin.sh
+   python3 install.py
    python3 -m venv .venv
-   .venv/bin/python -m pip install .local/krpc-*.whl sp2rpc-*.whl
+   .venv/bin/python -m pip install .local/krpc-*.whl
    ```
 
-3. In Steam, set the game's launch options to `SP2_RPC=1 WINEDLLOVERRIDES="winhttp=n,b" %command%`. Start a single-player flight. Check `BepInEx/LogOutput.log` for the listening address.
-4. Run `.venv/bin/python examples/telemetry.py` from source or `.venv/bin/python telemetry.py` from the plugin ZIP.
+3. In Steam on Linux, set the game's launch options to `SP2_RPC=1 %command%`. Start the game and choose **Fly → Fly Solo**.
+4. Run `.venv/bin/python telemetry.py` from the plugin ZIP or `.venv/bin/python examples/telemetry.py` from source.
 
-Remove `SP2_RPC=1` from the launch options to disable the listener. To uninstall sp2RPC, close the game and remove only `BepInEx/plugins/SimplePlanesRpc`.
+The installer verifies the kRPC downloads, copies the mod into the profile's `Mods` directory and registers it in `AppSettings.xml`. It keeps the original as `AppSettings.xml.sp2rpc-backup`. It leaves the game binaries untouched. For a custom Steam library set `SP2_GAME` to the game directory or pass `--profile` with the directory containing `AppSettings.xml`. The usual Proton path ends in `compatdata/2840470/pfx/drive_c/users/steamuser/AppData/LocalLow/Jundroo/SimplePlanes 2`.
+
+Check `ModLoadLog.txt` and `Player.log` in your profile for the registration and listener. Remove `SP2_RPC=1` to disable the listener. To uninstall, close the game and run `python3 install.py --uninstall` with the same profile.
 
 The listener accepts local clients on 127.0.0.1 port 50000. Any local process can read flight data and request controls. Use a trusted machine. Do not forward the port. The plugin exposes no aircraft in multiplayer, the menu or the designer. Flight controls only affect hardware and inputs the aircraft actually uses.
 
 ## Read a consistent flight sample
 
 ```python
-import sp2rpc
+import krpc
 
-with sp2rpc.connect("instruments") as conn:
+with krpc.connect(name="instruments") as conn:
     sp = conn.simple_planes
     plane = sp.active_aircraft
     if plane is None:
@@ -54,7 +59,7 @@ with sp2rpc.connect("instruments") as conn:
                 read.wait(timeout=1)
 ```
 
-`sp2rpc.connect()` selects the standard dynamic client. The equivalent call is `krpc.connect[krpc.Connection](address="127.0.0.1", port=50000)`. The client discovers types and documentation from the running server. Use `help(type(plane))` and `dir(plane.flight())` to explore it. A stream repeats the procedure on the server. Its value is the latest sample. Use sample.time to skip duplicates. Reacquire aircraft, flight, gun and control handles and recreate their streams on respawn. Old handles cannot control a new plane.
+The optional `sp2rpc` wheel wraps `krpc.connect()` and reads `SP2_RPC_HOST`. The client discovers types and documentation from the running server. Use `help(type(plane))` and `dir(plane.flight())` to explore it. A stream repeats the procedure on the server. Its value is the latest sample. Use sample.time to skip duplicates. Reacquire aircraft, flight, gun and control handles and recreate their streams on respawn. Old handles cannot control a new plane.
 
 ## Controls
 
@@ -91,9 +96,9 @@ Read `flight.targeting_mode`, `selected_weapon`, `weapon_names`, `weapon_ammo`, 
 
 `src/` defines the service and remote types using upstream kRPC attributes. `unity/` reads game objects and applies inputs on Unity's main thread.
 
-To build from source, install the .NET 10 SDK and run `./install-plugin.sh` in the checkout. Use `./python` in place of the connector wheel in the pip command above.
+To build from source on Linux, install the .NET 10 SDK, Bash, curl, unzip and sha256sum. Install `ilspycmd` with `dotnet tool install --global ilspycmd` and add the tool directory to PATH. Install `UnityPy==1.25.4` in a Python virtual environment. Run `./install-plugin.sh` with that environment active. The builder reads the bundle format identifiers from your local Game.dll. The native entry point loads the DLLs from the adjacent sp2RPC folder so kRPC can locate its XML documentation.
 
-Run `./build.sh` then `.venv/bin/python -m unittest discover tests` for the wire test. It starts a local kRPC process and a deterministic feed, exercises streams, frame transforms, privacy, stale handles, controls and reconnection. Run `.venv/bin/python tests/live.py` on a parked single-player aircraft for the real plugin test. It briefly moves the roll axis and takes a screenshot. Build a Python wheel with `uv build --wheel python`.
+Run `./build.sh` then `python -m pip install .local/krpc-*.whl ./python` and `python -m unittest discover -s tests` for the wire test. It starts a local kRPC process and a deterministic feed, exercises streams, frame transforms, privacy, stale handles, controls and reconnection. Run `.venv/bin/python tests/live.py` on a parked single-player aircraft for the real plugin test. It briefly moves the roll axis and takes a screenshot. Build a Python wheel with `uv build --wheel python`.
 
 The bootstrap script verifies upstream release hashes. kRPC and Google.Protobuf remain third-party dependencies under their respective licenses. This project is independent of Jundroo and the kRPC maintainers. No game files are included.
 
@@ -127,4 +132,4 @@ To add the plugin, check out the same tag on a machine with the game installed, 
 
 ## License
 
-sp2RPC is [MIT licensed](LICENSE). This license covers the original sp2RPC code and documentation. The game, BepInEx, [kRPC](https://github.com/krpc/krpc/blob/v0.8.0/LICENSE) and other dependencies retain their own terms.
+sp2RPC is [MIT licensed](LICENSE). This license covers the original sp2RPC code and documentation. The game, [kRPC](https://github.com/krpc/krpc/blob/v0.8.0/LICENSE) and other dependencies retain their own terms.

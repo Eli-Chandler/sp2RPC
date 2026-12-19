@@ -10,6 +10,6 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 uv build --wheel --out-dir "$tmp" python
 zip -jq "$tmp/$archive" .local/SimplePlanesRpc/SimplePlanesRpc.{dll,xml} \
-  bootstrap.sh SHA256SUMS install-plugin.sh LICENSE README.md examples/telemetry.py "$tmp"/sp2rpc-*.whl
+  .local/SimplePlanesRpc/sp2rpc.sp2-mod install.py SHA256SUMS install-plugin.sh LICENSE README.md examples/telemetry.py "$tmp"/sp2rpc-*.whl
 mv "$tmp/$archive" dist/
 (cd dist && sha256sum "$archive" > "$archive.sha256")
