@@ -173,5 +173,17 @@ class Protocol(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "expired"):
                 control.fire = True
             self.assertEqual(s.active_aircraft.flight().heading, 90)
+            previous = s.active_aircraft
+            change("switch")
+            for _ in range(50):
+                if s.active_aircraft.id == 1:
+                    break
+                time.sleep(0.02)
+            self.assertEqual(s.active_aircraft.id, 1)
+            with self.assertRaisesRegex(RuntimeError, "expired"):
+                _ = previous.control
+            with self.assertRaisesRegex(RuntimeError, "Private"):
+                _ = s.aircraft[0].control
+            self.assertIsNotNone(s.active_aircraft.control)
         with sp2rpc.connect(port=port) as c:
             self.assertTrue(c.simple_planes.active_aircraft.alive)

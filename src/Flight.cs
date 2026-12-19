@@ -9,7 +9,7 @@ namespace SimplePlanesRpc;
 
 /// <summary>Flight instruments in SI units. Angles are degrees, rates radians per second.</summary>
 [KRPCClass(Service = "SimplePlanes")]
-public sealed class Flight
+public sealed partial class Flight
 {
     readonly Aircraft aircraft;
     readonly Dictionary<int, Missile> missiles = new Dictionary<int, Missile>();

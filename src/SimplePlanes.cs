@@ -20,7 +20,7 @@ public interface ISimulator
 
 /// <summary>SimplePlanes 2 aircraft, instruments and pilot controls.</summary>
 [KRPCService]
-public static class SimplePlanes
+public static partial class SimplePlanes
 {
     [KRPCProperty] public static World World { get; } = new World();
     static string generation;
@@ -28,11 +28,16 @@ public static class SimplePlanes
     static Aircraft[] aircraft = Array.Empty<Aircraft>();
     internal static JObject State { get; private set; } = new JObject();
     internal static ISimulator Simulator { get; private set; }
-    internal static void Publish(ISimulator simulator, JObject state)
+    static int activeIndex;
+
+    /// <summary>Publish a flight snapshot. Only the selected aircraft exposes instruments and controls.</summary>
+    internal static void Publish(ISimulator simulator, JObject state, int active = 0)
     {
         var id = (string)state["session"];
-        if (id != generation || simulator != Simulator || aircraft.Length > state["planes"].Count())
+        if (active < 0) throw new ArgumentOutOfRangeException(nameof(active));
+        if (id != generation || simulator != Simulator || active != activeIndex || aircraft.Length > state["planes"].Count())
         {
+            activeIndex = active;
             generation = id;
             pending = null;
             aircraft = state["planes"].Select((_, i) => new Aircraft(i)).ToArray();
@@ -54,7 +59,7 @@ public static class SimplePlanes
     [KRPCProperty] public static string Version => "0.3.0";
     [KRPCProperty] public static IList<Aircraft> Aircraft => aircraft.ToList();
     /// <summary>The controlled aircraft. Reacquire after a respawn.</summary>
-    [KRPCProperty(Nullable = true)] public static Aircraft ActiveAircraft => aircraft.FirstOrDefault();
+    [KRPCProperty(Nullable = true)] public static Aircraft ActiveAircraft => activeIndex < aircraft.Length ? aircraft[activeIndex] : null;
     static ISimulator Camera(double yaw, double pitch, double distance)
     {
         if (!(Math.Abs(yaw) <= 360 && Math.Abs(pitch) <= 90 && distance >= 1 && distance <= 200))
@@ -111,7 +116,7 @@ public sealed class Aircraft
         get
         {
             var data = Data;
-            if (Index != 0) throw new InvalidOperationException("Private to the controlling pilot");
+            if (this != SimplePlanes.ActiveAircraft) throw new InvalidOperationException("Private to the controlling pilot");
             return data;
         }
     }
