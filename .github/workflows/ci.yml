@@ -1,0 +1,48 @@
+name: Protocol tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: ./build.sh
+      - run: python -m pip install .local/krpc-*.whl ./python
+      - run: python -m unittest discover -s tests -v
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: protocol
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Package and verify the Python connector
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist ./python
+          test -f "dist/sp2rpc-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+          ./bootstrap.sh
+          python -m pip install .local/krpc-*.whl dist/*.whl
+          python -c 'import sp2rpc'
+          git archive --format=zip --prefix="sp2RPC-$GITHUB_REF_NAME/" -o "dist/sp2RPC-$GITHUB_REF_NAME-source.zip" HEAD
+          (cd dist && sha256sum *.whl *.zip > SHA256SUMS)
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "sp2RPC $GITHUB_REF_NAME" --notes-file RELEASE.md

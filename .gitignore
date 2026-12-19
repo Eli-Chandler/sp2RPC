@@ -1,0 +1,17 @@
+.local/
+bin/
+obj/
+__pycache__/
+*.dll
+build/
+*.egg-info/
+.venv/
+*.py[cod]
+dist/
+.env
+.env.*
+*.zip
+*.whl
+*.pdb
+.ruff_cache/
+.pytest_cache/
