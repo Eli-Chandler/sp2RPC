@@ -10,7 +10,7 @@ if [[ ! -f "$managed/Game.dll" || ! -f "$game/BepInEx/core/BepInEx.dll" ]]; then
 fi
 sdk=$(dotnet --list-sdks | tail -1 |awk '{gsub(/[][]/,"",$2);print $2"/"$1}')
 refs=()
-for lib in mscorlib System System.Core System.Xml System.Xml.Linq netstandard Game Jundroo.Packages Newtonsoft.Json UnityEngine UnityEngine.{CoreModule,PhysicsModule,ImageConversionModule,UI,AudioModule,InputLegacyModule} FishNet.Runtime;do
+for lib in mscorlib System System.Core System.Xml System.Xml.Linq netstandard Game Jundroo.Packages Newtonsoft.Json UnityEngine UnityEngine.{CoreModule,TerrainModule,PhysicsModule,ImageConversionModule,UI,AudioModule,InputLegacyModule} FishNet.Runtime;do
   refs+=("-r:$managed/$lib.dll")
 done
 out=.local/SimplePlanesRpc

@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace SimplePlanesRpc;
 
-[BepInPlugin("sp2rpc.flight", "sp2RPC", "0.1.0")]
+[BepInPlugin("sp2rpc.flight", "sp2RPC", "0.2.0")]
 public sealed class Plugin : BaseUnityPlugin, ISimulator
 {
     Host host;
@@ -27,7 +27,7 @@ public sealed class Plugin : BaseUnityPlugin, ISimulator
     readonly MissileTracker missiles = new();
     readonly Dictionary<AircraftScript, Activity> activity = new Dictionary<AircraftScript, Activity>();
 
-    // A designer round trip can reuse the same aircraft. Subscribe once per
+    // Returning from the designer can reuse the same aircraft. Subscribe once per
     // aircraft, but look up the activity for the current flight on each event.
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<AircraftScript, object> watched = new();
 
@@ -142,13 +142,15 @@ public sealed class Plugin : BaseUnityPlugin, ISimulator
                 ["session"] = session.ToString(),
                 ["phase"] = a ? "flight" : "idle",
                 ["elapsed"] = a ? Time.time - start : 0,
-                ["seat"] = 0,
                 ["planes"] = planes
             });
         }
         host.Update();
         if (owner.HasValue && !host.Connected(owner.Value)) ResetInputs();
     }
+
+    public double Height(double x, double z, bool bedrock)
+        => bedrock ? Surface.Bedrock((float)x, (float)z) : Surface.Height((float)x, (float)z);
 
     public void Apply(JObject inputs)
     {

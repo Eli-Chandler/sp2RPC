@@ -16,10 +16,6 @@ public sealed class Flight
     readonly Dictionary<int, Gun> guns = new Dictionary<int, Gun>();
     internal Flight(Aircraft aircraft) { this.aircraft = aircraft; }
     JToken I => aircraft.Instruments;
-    [KRPCProperty] public long CommandId => (long?)aircraft.Private["command"]?["commandId"] ?? -1;
-    [KRPCProperty] public double SubmittedAt => (double?)aircraft.Private["command"]?["submittedAt"] ?? -1;
-    [KRPCProperty] public double AppliedAt => (double?)aircraft.Private["command"]?["appliedAt"] ?? -1;
-    [KRPCProperty] public double FixedStep => (double?)aircraft.Private["command"]?["fixedStep"] ?? -1;
     [KRPCProperty] public IDictionary<int,double> EngineRpm => I["pistonEngines"].ToDictionary(e => (int)e["part"], e => (double)e["rpm"]);
     [KRPCProperty] public IDictionary<int,bool> EngineActive => I["pistonEngines"].ToDictionary(e => (int)e["part"], e => (bool)e["active"]);
     [KRPCProperty] public IDictionary<int,double> EngineTorque => I["pistonEngines"].ToDictionary(e => (int)e["part"], e => (double)e["torque"]);
@@ -27,6 +23,8 @@ public sealed class Flight
     [KRPCProperty] public IDictionary<int,double> PropellerRpm => I["propellers"].ToDictionary(e => (int)e["part"], e => (double)e["rpm"]);
     [KRPCProperty] public IDictionary<int,double> PropellerThrust => I["propellers"].ToDictionary(e => (int)e["part"], e => (double)e["forwardThrust"]);
     [KRPCProperty] public double MeanAltitude => (double)aircraft.Private["altitude"];
+    [KRPCProperty] public double Elevation => (double?)I["elevation"] ?? double.NaN;
+    [KRPCProperty] public double BedrockAltitude => MeanAltitude - Elevation;
     [KRPCProperty] public double SurfaceAltitude => (double)I["altitudeAgl"];
     [KRPCProperty] public double Speed => aircraft.Speed;
     [KRPCProperty] public double VerticalSpeed => (double)I["verticalSpeed"];

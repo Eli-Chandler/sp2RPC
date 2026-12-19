@@ -45,7 +45,7 @@ public sealed class MissileTracker
 public static class FlightSensors
 {
     static float[] V(Vector3 v) => new[] { v.x, v.y, v.z };
-    public static object Read(AircraftScript a, int id, object stats = null, bool? grounded = null, bool shooting = false, string launch = "", bool incomingMissile = false, object command = null)
+    public static object Read(AircraftScript a, int id, bool shooting = false, string launch = "", bool incomingMissile = false)
     {
         var t = a.OrientedCenterOfMassRigidBodies;
         var c = a.Controls;
@@ -60,14 +60,13 @@ public static class FlightSensors
             altitude = a.Altitude,
             speed = a.AirSpeed,
             angularVelocity = V(a.AngularVelocity),
-            shooting, launch, command,
+            shooting, launch,
             pitch = Mathf.Asin(Mathf.Clamp(t.forward.y, -1, 1)) * Mathf.Rad2Deg,
             heading = Mathf.Repeat(Mathf.Atan2(t.forward.x, t.forward.z) * Mathf.Rad2Deg, 360f),
             bank = Mathf.Atan2(-t.right.y, t.up.y) * Mathf.Rad2Deg,
-            grounded = grounded ?? a.WheelParts.Any(w => w.IsGrounded),
+            grounded = a.WheelParts.Any(w => w.IsGrounded),
             damage = a.Parts.Count(p => (int)p.PartScript.PartDamageLevel > 0) / (float)Mathf.Max(1, a.Parts.Count),
             instruments = Instruments(a, t, incomingMissile),
-            stats = stats,
             applied = new
             {
                 pitch = c.Pitch,
@@ -107,22 +106,17 @@ public static class FlightSensors
 
     static float[][] TerrainProfile(AircraftScript a, Transform t)
     {
-        // Same surface layers as AircraftScript.AltitudeAgl. Cast from above
-        // the terrain so a ridge higher than the aircraft still registers.
-        const int surfaceMask = 9441296;
         var track = Vector3.ProjectOnPlane(a.Velocity, Vector3.up);
         if (track.sqrMagnitude < 1f) track = Vector3.ProjectOnPlane(t.forward, Vector3.up);
         if (track.sqrMagnitude < .0001f) track = Vector3.forward;
         track.Normalize();
         var right = Vector3.Cross(Vector3.up, track);
         var origin = a.GlobalPosition;
-        var start = a.Position + Vector3.up * (10000f - a.Altitude);
         float[] Probe(Vector3 offset)
         {
-            float elevation = Physics.Raycast(start + offset, Vector3.down, out var hit,
-                Mathf.Infinity, surfaceMask, QueryTriggerInteraction.Ignore)
-                ? Mathf.Max(0f, 10000f - hit.distance) : -1f;
-            return new[] { origin.x + offset.x, elevation, origin.z + offset.z };
+            float x = origin.x + offset.x, z = origin.z + offset.z;
+            float elevation = Surface.Height(x, z);
+            return new[] { x, float.IsNaN(elevation) ? -1f : elevation, z };
         }
         var points = new float[1 + 3 * TerrainRanges.Length][];
         points[0] = Probe(Vector3.zero);
@@ -135,6 +129,8 @@ public static class FlightSensors
 
     static object Instruments(AircraftScript a, Transform t, bool incomingMissile)
     {
+        var profile = TerrainProfile(a, t);
+        float floor = Surface.Bedrock(a.GlobalPosition.x, a.GlobalPosition.z);
         var air = t.InverseTransformDirection(a.Velocity - a.WindVelocity);
         var rates = t.InverseTransformDirection(a.AngularVelocity);
         var mass = 0f;
@@ -178,8 +174,9 @@ public static class FlightSensors
             mass,
             centerOfMass = V(mass > 0 ? t.InverseTransformDirection(moment/mass - a.Position) : Vector3.zero),
             acceleration = V(a.Acceleration),
-            altitudeAgl = a.AltitudeAgl,
-            terrainProfile = TerrainProfile(a, t),
+            altitudeAgl = profile[0][1] == -1 ? a.AltitudeAgl : a.Altitude - profile[0][1],
+            elevation = float.IsNaN(floor) ? (float?)null : floor,
+            terrainProfile = profile,
             aerodynamicsModel = a.Aircraft.AerodynamicsModelType.ToString(),
             useOldDragCalculation = a.Aircraft.UseOldDragCalculation,
             dragForce = a.TotalDragForceMagnitude,

@@ -1,0 +1,185 @@
+[
+  {
+    "id": 0,
+    "position": [
+      3,
+      2,
+      1
+    ],
+    "forward": [
+      1,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "velocity": [
+      10,
+      0,
+      0
+    ],
+    "speed": 10,
+    "altitude": 2,
+    "dead": null,
+    "damage": 0,
+    "applied": {
+      "roll": 0,
+      "throttle": 0.7
+    },
+    "instruments": {
+      "altitudeAgl": 1,
+      "elevation": 1,
+      "aerodynamicsModel": "StandardV1",
+      "useOldDragCalculation": false,
+      "dragForce": 300.5,
+      "terrainProfile": [
+        [
+          10,
+          0,
+          30
+        ],
+        [
+          15,
+          75,
+          90
+        ],
+        [
+          20,
+          -1,
+          30
+        ]
+      ],
+      "warning": "Locked",
+      "incomingMissile": true,
+      "partDamage": {
+        "3": 1
+      },
+      "bodyRates": [
+        1,
+        2,
+        3
+      ],
+      "angularVelocity": [
+        3,
+        2,
+        -1
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "airVelocity": [
+        0,
+        0,
+        10
+      ],
+      "pitch": 0,
+      "heading": 90,
+      "bank": 0,
+      "angleOfAttack": 0,
+      "sideslip": 0,
+      "verticalSpeed": 0,
+      "gForce": 1,
+      "thrust": 100,
+      "fuel": 10,
+      "guns": [
+        {
+          "part": 4,
+          "muzzlePosition": [
+            4,
+            2,
+            1
+          ],
+          "bodyVelocity": [
+            10,
+            0,
+            0
+          ],
+          "spread": 0.4,
+          "spreadVelocity": 4
+        }
+      ],
+      "pistonEngines": [
+        {
+          "part": 5,
+          "rpm": 2000,
+          "active": true,
+          "torque": 100
+        }
+      ],
+      "propellers": [
+        {
+          "part": 6,
+          "rpm": -1500,
+          "forwardThrust": 2200,
+          "connected": true
+        }
+      ],
+      "missiles": [
+        {
+          "part": 3,
+          "armed": true,
+          "minRange": 10,
+          "maxRange": 1000,
+          "angle": 15,
+          "seeker": "IRSeeker",
+          "fired": false
+        }
+      ],
+      "selectedWeapon": "Missile",
+      "weaponNames": [
+        "Missile",
+        "Rocket Pod"
+      ],
+      "weaponAmmo": [
+        1,
+        7
+      ],
+      "targetingMode": "AirToAir",
+      "targetLocked": true,
+      "targetLocking": false,
+      "targetSelected": true,
+      "targetDistance": 100,
+      "countermeasureAmmo": 16
+    }
+  },
+  {
+    "id": 1,
+    "angularVelocity": [
+      3,
+      2,
+      -1
+    ],
+    "forward": [
+      1,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "shooting": true,
+    "pitch": 0,
+    "heading": 90,
+    "bank": 0,
+    "velocity": [
+      20,
+      0,
+      0
+    ],
+    "launch": "rocket",
+    "dead": false,
+    "position": [
+      13,
+      2,
+      1
+    ],
+    "speed": 20
+  }
+]

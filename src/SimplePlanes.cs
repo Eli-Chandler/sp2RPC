@@ -8,9 +8,10 @@ using Vec = System.Tuple<double, double, double>;
 
 namespace SimplePlanesRpc;
 
-/// <summary>One simulator, one authorized pilot. Called on the kRPC update thread.</summary>
+/// <summary>Single-player simulator interface. Called on the kRPC update thread.</summary>
 public interface ISimulator
 {
+    double Height(double x, double z, bool bedrock);
     void Apply(JObject inputs);
     Task<byte[]> Screenshot();
     Task<byte[]> Capture(double yaw, double pitch, double distance);
@@ -21,6 +22,7 @@ public interface ISimulator
 [KRPCService]
 public static class SimplePlanes
 {
+    [KRPCProperty] public static World World { get; } = new World();
     static string generation;
     static Task<byte[]> pending;
     static Aircraft[] aircraft = Array.Empty<Aircraft>();
@@ -29,7 +31,7 @@ public static class SimplePlanes
     internal static void Publish(ISimulator simulator, JObject state)
     {
         var id = (string)state["session"];
-        if (id != generation || simulator != Simulator || (int?)state["seat"] != (int?)State["seat"] || aircraft.Length > state["planes"].Count())
+        if (id != generation || simulator != Simulator || aircraft.Length > state["planes"].Count())
         {
             generation = id;
             pending = null;
@@ -49,12 +51,10 @@ public static class SimplePlanes
     /// <summary>Elapsed simulation seconds in the current flight.</summary>
     [KRPCProperty] public static double UT => (double?)State["elapsed"] ?? 0;
     [KRPCProperty] public static string Phase => (string)State["phase"] ?? "disconnected";
-    [KRPCProperty] public static int Round => (int?)State["round"] ?? 0;
-    [KRPCProperty] public static int Seat => (int?)State["seat"] ?? 0;
-    [KRPCProperty] public static string Version => "0.1.0";
+    [KRPCProperty] public static string Version => "0.2.0";
     [KRPCProperty] public static IList<Aircraft> Aircraft => aircraft.ToList();
-    /// <summary>The controlled aircraft. Reacquire after a respawn or change of round.</summary>
-    [KRPCProperty(Nullable = true)] public static Aircraft ActiveAircraft => Seat < aircraft.Length ? aircraft[Seat] : null;
+    /// <summary>The controlled aircraft. Reacquire after a respawn.</summary>
+    [KRPCProperty(Nullable = true)] public static Aircraft ActiveAircraft => aircraft.FirstOrDefault();
     static ISimulator Camera(double yaw, double pitch, double distance)
     {
         if (!(Math.Abs(yaw) <= 360 && Math.Abs(pitch) <= 90 && distance >= 1 && distance <= 200))
@@ -111,7 +111,7 @@ public sealed class Aircraft
         get
         {
             var data = Data;
-            if (Index != SimplePlanes.Seat) throw new InvalidOperationException("Private to the controlling pilot");
+            if (Index != 0) throw new InvalidOperationException("Private to the controlling pilot");
             return data;
         }
     }
