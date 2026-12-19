@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sp2rpc"
 version = "0.1.0"
+license = {file = "LICENSE"}
 description = "Python connector for the SimplePlanes 2 kRPC service"
 requires-python = ">=3.10"
 dependencies = ["krpc==0.8.0"]

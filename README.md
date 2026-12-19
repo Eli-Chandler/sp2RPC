@@ -113,3 +113,7 @@ Each point is [world X, surface elevation above sea level, world Z] in metres. W
 Push a version tag matching the Python package version, such as `v0.1.0`. GitHub Actions runs the protocol tests on Python 3.10 and 3.14, builds the connector wheel and source ZIP, and publishes them with checksums. Hosted CI has no access to SimplePlanes 2.
 
 To add the plugin, check out the same tag on a machine with the game installed, run `./package-plugin.sh`, and verify the installed build with `tests/live.py`. Upload the plugin ZIP and its checksum with `gh release upload "$(git describe --tags --exact-match)" dist/*-plugin.zip dist/*-plugin.zip.sha256`. The packager includes only the plugin, its XML documentation, installer, example and supporting text files.
+
+## License
+
+sp2RPC is [MIT licensed](LICENSE). This license covers the original sp2RPC code and documentation. The game, BepInEx, [kRPC](https://github.com/krpc/krpc/blob/v0.8.0/LICENSE) and other dependencies retain their own terms.
