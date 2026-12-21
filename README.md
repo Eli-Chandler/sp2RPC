@@ -132,4 +132,4 @@ To add the plugin, check out the same tag on a machine with the game installed, 
 
 ## License
 
-sp2RPC is [MIT licensed](LICENSE). This license covers the original sp2RPC code and documentation. The game, [kRPC](https://github.com/krpc/krpc/blob/v0.8.0/LICENSE) and other dependencies retain their own terms.
+sp2RPC is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). This license covers the original sp2RPC code and documentation. The game, [kRPC](https://github.com/krpc/krpc/blob/v0.8.0/LICENSE) and other dependencies retain their own terms.
